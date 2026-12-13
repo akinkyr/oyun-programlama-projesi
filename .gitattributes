@@ -1,0 +1,67 @@
+# Clean cross-platform Git attributes (no Git LFS required so macOS/Linux/Windows work out of the box)
+* text=auto
+
+# Scripts & source code
+*.sh text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.cs text eol=lf diff=csharp
+*.py text eol=lf diff=python
+*.yaml text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.shader text eol=lf
+*.hlsl text eol=lf
+*.cginc text eol=lf
+*.compute text eol=lf
+*.asmdef text eol=lf
+*.inputactions text eol=lf
+
+# Unity YAML assets
+*.anim text eol=lf
+*.asset text eol=lf
+*.controller text eol=lf
+*.mat text eol=lf
+*.meta text eol=lf
+*.prefab text eol=lf
+*.preset text eol=lf
+*.unity text eol=lf
+*.physicMaterial text eol=lf
+*.physicsMaterial2D text eol=lf
+LightingData.asset binary
+
+# Binary assets (models, AI checkpoints, textures, audio)
+*.fbx binary
+*.FBX binary
+*.obj binary
+*.blend binary
+*.onnx binary
+*.pt binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.tga binary
+*.psd binary
+*.bmp binary
+*.gif binary
+*.webp binary
+*.exr binary
+*.hdr binary
+*.wav binary
+*.ogg binary
+*.mp3 binary
+*.aif binary
+*.aiff binary
+*.ttf binary
+*.otf binary
+*.dll binary
+*.so binary
+*.dylib binary
+*.exe binary
+*.zip binary
+*.gz binary
+*.tar binary
+
+# Exclude lockfile from GitHub language stats
+Packages/packages-lock.json linguist-generated

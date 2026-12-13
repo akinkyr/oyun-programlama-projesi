@@ -1,0 +1,228 @@
+name: Bomb Tag CI/CD
+
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      build_target:
+        description: "Unity build target (requires UNITY_LICENSE secret and ENABLE_UNITY_CI=true)"
+        required: false
+        default: "StandaloneLinux64"
+        type: choice
+        options:
+          - StandaloneLinux64
+          - StandaloneWindows64
+          - StandaloneOSX
+          - WebGL
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  checks: write
+
+jobs:
+  validate:
+    name: Validate Unity Assets, Configs & Scripts
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Validate shell scripts (bash -n)
+        run: |
+          shopt -s nullglob
+          for f in MLAgents/*.sh; do
+            echo "Checking $f"
+            bash -n "$f"
+          done
+
+      - name: Validate ML-Agents YAML configs
+        run: |
+          python3 - << 'PY'
+          import glob, sys
+          try:
+              import yaml
+          except ImportError:
+              import subprocess
+              subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "pyyaml"])
+              import yaml
+          for path in sorted(glob.glob("MLAgents/*.yaml")):
+              with open(path, "r", encoding="utf-8") as fh:
+                  data = yaml.safe_load(fh)
+              assert isinstance(data, dict) and "behaviors" in data, f"Missing 'behaviors' in {path}"
+              print(f"OK: {path} -> behaviors={list(data['behaviors'].keys())}")
+          PY
+
+      - name: Verify Unity .meta files & GitHub file size limits
+        run: |
+          python3 - << 'PY'
+          import os, sys
+          missing_meta = []
+          oversized = []
+          for root, dirs, files in os.walk("Assets"):
+              for fn in files:
+                  full = os.path.join(root, fn)
+                  sz = os.path.getsize(full)
+                  if sz > 100 * 1024 * 1024:
+                      oversized.append((full, sz))
+                  if fn.endswith(".meta") or fn.startswith("."):
+                      continue
+                  if not os.path.exists(full + ".meta"):
+                      missing_meta.append(full)
+          if missing_meta:
+              print("ERROR: Missing .meta files:", missing_meta)
+              sys.exit(1)
+          if oversized:
+              print("ERROR: Files exceeding 100 MB:", oversized)
+              sys.exit(1)
+          print("OK: All Assets have matching .meta files and are under 100 MB.")
+          PY
+
+  unity-test:
+    name: Unity Tests (${{ matrix.testMode }})
+    needs: validate
+    runs-on: ubuntu-24.04
+    # Runs only when repository variable ENABLE_UNITY_CI=true and Unity license secrets are configured.
+    if: ${{ vars.ENABLE_UNITY_CI == 'true' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        testMode:
+          - editmode
+          - playmode
+    steps:
+      - name: Free Disk Space (Native)
+        run: |
+          sudo rm -rf \
+            /usr/local/lib/android \
+            /usr/share/dotnet \
+            /opt/ghc \
+            /usr/local/.ghcup \
+            /opt/hostedtoolcache \
+            /usr/local/share/boost \
+            /usr/local/share/chromium \
+            /usr/share/swift
+          sudo docker system prune -af
+          sudo swapoff -a || true
+          sudo rm -f /mnt/swapfile
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          lfs: true
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-test-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-test-
+
+      - name: Configure Docker for low disk space
+        run: |
+          echo '{"max-concurrent-downloads": 1}' | sudo tee /etc/docker/daemon.json
+          sudo mkdir -p /mnt/docker-tmp
+          sudo mkdir -p /etc/systemd/system/docker.service.d
+          printf '[Service]\nEnvironment="DOCKER_TMPDIR=/mnt/docker-tmp"\n' | sudo tee /etc/systemd/system/docker.service.d/override.conf
+          sudo systemctl daemon-reload
+          sudo systemctl restart docker
+
+      - name: Run Unity Test Runner
+        uses: game-ci/unity-test-runner@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          unityVersion: 6000.3.27f1
+          testMode: ${{ matrix.testMode }}
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload Test Logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-logs-${{ matrix.testMode }}
+          path: artifacts
+          retention-days: 5
+
+  unity-build:
+    name: Unity Build (${{ inputs.build_target || 'StandaloneLinux64' }})
+    needs: [validate, unity-test]
+    runs-on: ubuntu-24.04
+    # Runs on push to main or manual dispatch only when ENABLE_UNITY_CI=true.
+    if: ${{ (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && vars.ENABLE_UNITY_CI == 'true' }}
+    steps:
+      - name: Free Disk Space (Native)
+        run: |
+          sudo rm -rf \
+            /usr/local/lib/android \
+            /usr/share/dotnet \
+            /opt/ghc \
+            /usr/local/.ghcup \
+            /opt/hostedtoolcache \
+            /usr/local/share/boost \
+            /usr/local/share/chromium \
+            /usr/share/swift
+          sudo docker system prune -af
+          sudo swapoff -a || true
+          sudo rm -f /mnt/swapfile
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          lfs: true
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-build-${{ inputs.build_target || 'StandaloneLinux64' }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-build-${{ inputs.build_target || 'StandaloneLinux64' }}-
+            Library-build-
+
+      - name: Configure Docker for low disk space
+        run: |
+          echo '{"max-concurrent-downloads": 1}' | sudo tee /etc/docker/daemon.json
+          sudo mkdir -p /mnt/docker-tmp
+          sudo mkdir -p /etc/systemd/system/docker.service.d
+          printf '[Service]\nEnvironment="DOCKER_TMPDIR=/mnt/docker-tmp"\n' | sudo tee /etc/systemd/system/docker.service.d/override.conf
+          sudo systemctl daemon-reload
+          sudo systemctl restart docker
+
+      - name: Build Unity Player
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          unityVersion: 6000.3.27f1
+          targetPlatform: ${{ inputs.build_target || 'StandaloneLinux64' }}
+
+      - name: Cleanup DoNotShip Folders
+        run: |
+          TARGET="${{ inputs.build_target || 'StandaloneLinux64' }}"
+          rm -rf "build/${TARGET}"/*_BurstDebugInformation_DoNotShip
+          rm -rf "build/${TARGET}"/*BackupThisFolder_ButDontShipItWithYourGame
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BombTag-${{ inputs.build_target || 'StandaloneLinux64' }}
+          path: build/${{ inputs.build_target || 'StandaloneLinux64' }}
+          retention-days: 5
