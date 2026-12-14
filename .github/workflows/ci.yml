@@ -41,11 +41,11 @@ jobs:
           python3 - << 'PY'
           import glob, sys
           try:
-              import yaml
+		  import yaml
           except ImportError:
-              import subprocess
-              subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "pyyaml"])
-              import yaml
+		  import subprocess
+		  subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "pyyaml"])
+		  import yaml
           for path in sorted(glob.glob("MLAgents/*.yaml")):
               with open(path, "r", encoding="utf-8") as fh:
                   data = yaml.safe_load(fh)
@@ -63,17 +63,17 @@ jobs:
               for fn in files:
                   full = os.path.join(root, fn)
                   sz = os.path.getsize(full)
-                  if sz > 100 * 1024 * 1024:
+    	      if sz > 100 * 1024 * 1024:
                       oversized.append((full, sz))
                   if fn.endswith(".meta") or fn.startswith("."):
-                      continue
+    	          continue
                   if not os.path.exists(full + ".meta"):
-                      missing_meta.append(full)
+    	          missing_meta.append(full)
           if missing_meta:
               print("ERROR: Missing .meta files:", missing_meta)
               sys.exit(1)
           if oversized:
-              print("ERROR: Files exceeding 100 MB:", oversized)
+		  print("ERROR: Files exceeding 100 MB:", oversized)
               sys.exit(1)
           print("OK: All Assets have matching .meta files and are under 100 MB.")
           PY
@@ -85,7 +85,7 @@ jobs:
         run: |
           echo "has_license=$HAS_LIC" >> "$GITHUB_OUTPUT"
           if [ "$HAS_LIC" != "true" ]; then
-            echo "::warning::UNITY_LICENSE secret is not set (Settings -> Secrets and variables -> Actions). Skipping Unity Tests and WebGL Build."
+    	echo "::warning::UNITY_LICENSE secret is not set (Settings -> Secrets and variables -> Actions). Skipping Unity Tests and WebGL Build."
           fi
 
   unity-test:
@@ -112,8 +112,6 @@ jobs:
             /usr/local/share/chromium \
             /usr/share/swift
           sudo docker system prune -af
-          sudo swapoff -a || true
-          sudo rm -f /mnt/swapfile
 
       - name: Checkout repository
         uses: actions/checkout@v5
@@ -132,9 +130,9 @@ jobs:
       - name: Configure Docker for low disk space
         run: |
           echo '{"max-concurrent-downloads": 1}' | sudo tee /etc/docker/daemon.json
-          sudo mkdir -p /mnt/docker-tmp
+          sudo mkdir -p /var/tmp/docker-tmp
           sudo mkdir -p /etc/systemd/system/docker.service.d
-          printf '[Service]\nEnvironment="DOCKER_TMPDIR=/mnt/docker-tmp"\n' | sudo tee /etc/systemd/system/docker.service.d/override.conf
+          printf '[Service]\nEnvironment="DOCKER_TMPDIR=/var/tmp/docker-tmp"\n' | sudo tee /etc/systemd/system/docker.service.d/override.conf
           sudo systemctl daemon-reload
           sudo systemctl restart docker
 
@@ -170,13 +168,11 @@ jobs:
             /usr/share/dotnet \
             /opt/ghc \
             /usr/local/.ghcup \
-            /opt/hostedtoolcache \
+    	/opt/hostedtoolcache \
             /usr/local/share/boost \
-            /usr/local/share/chromium \
-            /usr/share/swift
+    	/usr/local/share/chromium \
+    	/usr/share/swift
           sudo docker system prune -af
-          sudo swapoff -a || true
-          sudo rm -f /mnt/swapfile
 
       - name: Checkout repository
         uses: actions/checkout@v5
@@ -193,16 +189,17 @@ jobs:
             Library-build-WebGL-
             Library-build-
 
-      - name: Enable WebGL decompression fallback
+      - name: Configure WebGL settings for CI build (Gzip + decompression fallback)
         run: |
+          sed -i 's/webGLCompressionFormat: 0/webGLCompressionFormat: 1/' ProjectSettings/ProjectSettings.asset
           sed -i 's/webGLDecompressionFallback: 0/webGLDecompressionFallback: 1/' ProjectSettings/ProjectSettings.asset
 
       - name: Configure Docker for low disk space
         run: |
           echo '{"max-concurrent-downloads": 1}' | sudo tee /etc/docker/daemon.json
-          sudo mkdir -p /mnt/docker-tmp
+          sudo mkdir -p /var/tmp/docker-tmp
           sudo mkdir -p /etc/systemd/system/docker.service.d
-          printf '[Service]\nEnvironment="DOCKER_TMPDIR=/mnt/docker-tmp"\n' | sudo tee /etc/systemd/system/docker.service.d/override.conf
+          printf '[Service]\nEnvironment="DOCKER_TMPDIR=/var/tmp/docker-tmp"\n' | sudo tee /etc/systemd/system/docker.service.d/override.conf
           sudo systemctl daemon-reload
           sudo systemctl restart docker
 
@@ -223,13 +220,13 @@ jobs:
           rm -rf build/WebGL/*_BurstDebugInformation_DoNotShip
           rm -rf build/WebGL/*BackupThisFolder_ButDontShipItWithYourGame
           if command -v zip >/dev/null 2>&1; then
-            (cd build/WebGL && zip -qr ../../BombTag-WebGL.zip .)
+    	(cd build/WebGL && zip -qr ../../BombTag-WebGL.zip .)
           else
             python3 - << 'PY'
             import os, zipfile
             with zipfile.ZipFile("BombTag-WebGL.zip", "w", zipfile.ZIP_DEFLATED) as zf:
                 for root, _, files in os.walk("build/WebGL"):
-                    for fn in files:
+    		for fn in files:
                         full = os.path.join(root, fn)
                         zf.write(full, os.path.relpath(full, "build/WebGL"))
             PY
@@ -251,9 +248,9 @@ jobs:
           COMMIT_MSG="$(git log -1 --pretty=%s)"
           if [ "${GITHUB_REF_TYPE:-}" = "tag" ]; then
             TAG="$GITHUB_REF_NAME"
-            TITLE="Bomb Tag ${TAG} (WebGL)"
-            if gh release view "$TAG" >/dev/null 2>&1; then
-              gh release upload "$TAG" BombTag-WebGL.zip --clobber
+    	TITLE="Bomb Tag ${TAG} (WebGL)"
+    	if gh release view "$TAG" >/dev/null 2>&1; then
+    	  gh release upload "$TAG" BombTag-WebGL.zip --clobber
               gh release edit "$TAG" --title "$TITLE" --latest
             else
               gh release create "$TAG" BombTag-WebGL.zip \
@@ -265,17 +262,18 @@ jobs:
           else
             TAG="latest"
             TITLE="Bomb Tag — WebGL Build (${SHORT_SHA})"
-            NOTES="$(printf 'Automated Unity WebGL build from `main`.\n\n- **Commit:** `%s` (%s)\n- **Workflow Run:** #%s\n\nDownload `BombTag-WebGL.zip`, extract it, and serve the folder over local HTTP (e.g. `python3 -m http.server 8000`) or upload it directly to itch.io / GitHub Pages.' "$SHORT_SHA" "$COMMIT_MSG" "$GITHUB_RUN_NUMBER")"
+            NOTES="$(printf 'Automated Unity WebGL build from `main`.\n\n- **Commit:** `%s` (%s)\n- **Workflow Run:** #%s\n\nDownload `BombTag-WebGL.zip`, extract it, and serve the folder over local HTTP
+            (e.g. `python3 -m http.server 8000`) or upload it directly to itch.io / GitHub Pages.' "$SHORT_SHA" "$COMMIT_MSG" "$GITHUB_RUN_NUMBER")"
             if gh release view "$TAG" >/dev/null 2>&1; then
               gh api -X PATCH "repos/${GITHUB_REPOSITORY}/git/refs/tags/${TAG}" -f sha="$GITHUB_SHA" -F force=true >/dev/null 2>&1 || true
               gh release upload "$TAG" BombTag-WebGL.zip --clobber
-              gh release edit "$TAG" \
+    	  gh release edit "$TAG" \
                 --target "$GITHUB_SHA" \
-                --title "$TITLE" \
+    	    --title "$TITLE" \
                 --notes "$NOTES" \
                 --latest
             else
-              gh release create "$TAG" BombTag-WebGL.zip \
+    	  gh release create "$TAG" BombTag-WebGL.zip \
                 --target "$GITHUB_SHA" \
                 --title "$TITLE" \
                 --notes "$NOTES" \
