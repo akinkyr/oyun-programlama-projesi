@@ -1,0 +1,54 @@
+{
+    "name": "root",
+    "metadata": {
+        "timer_format_version": "0.1.0",
+        "start_time_seconds": "1796880208",
+        "python_version": "3.10.12 (main, Jul 26 2023, 12:00:51) [MSC v.1929 64 bit (AMD64)]",
+        "command_line_arguments": "C:\\Users\\user\\Unity Projects\\oyun-programlama-projesi\\.venv-win\\Scripts\\mlagents-learn C:\\Users\\user\\Unity Projects\\oyun-programlama-projesi\\MLAgents\\bomb_tag.yaml --run-id=BombTagPretrained --results-dir=C:\\Users\\user\\Unity Projects\\oyun-programlama-projesi\\MLAgents\\results --env=C:\\Users\\user\\Unity Projects\\oyun-programlama-projesi\\Builds\\BombTagHeadlessWin\\BombTag.exe --no-graphics --num-envs=4 --time-scale=20 --resume --env-args --arenas 16",
+        "mlagents_version": "1.1.0",
+        "mlagents_envs_version": "1.1.0",
+        "communication_protocol_version": "1.5.0",
+        "pytorch_version": "2.2.2+cu121",
+        "numpy_version": "1.23.5",
+        "end_time_seconds": "1796880225"
+    },
+    "total": 16.587658699999793,
+    "count": 1,
+    "self": 2.442649699999947,
+    "children": {
+        "run_training.setup": {
+            "total": 0.5292897999997876,
+            "count": 1,
+            "self": 0.5292897999997876
+        },
+        "TrainerController.start_learning": {
+            "total": 13.615719200000058,
+            "count": 1,
+            "self": 0.000130899999930989,
+            "children": {
+                "TrainerController._reset_env": {
+                    "total": 13.10906840000007,
+                    "count": 1,
+                    "self": 13.10906840000007
+                },
+                "trainer_threads": {
+                    "total": 9.000000318337698e-07,
+                    "count": 1,
+                    "self": 9.000000318337698e-07
+                },
+                "TrainerController._save_models": {
+                    "total": 0.5065190000000257,
+                    "count": 1,
+                    "self": 0.05871320000005653,
+                    "children": {
+                        "RLTrainer._checkpoint": {
+                            "total": 0.44780579999996917,
+                            "count": 3,
+                            "self": 0.44780579999996917
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
