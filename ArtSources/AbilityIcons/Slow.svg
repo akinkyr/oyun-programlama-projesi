@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<defs>
+  <radialGradient id="bg" cx="50%" cy="38%" r="75%">
+    <stop offset="0" stop-color="#47a8e0"/><stop offset="1" stop-color="#0a2140"/>
+  </radialGradient>
+  <radialGradient id="vig" cx="50%" cy="50%" r="72%">
+    <stop offset="0.6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.55"/>
+  </radialGradient>
+  <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity="0.22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#c6ecff"/><stop offset="1" stop-color="#000" stop-opacity="0.6"/>
+  </linearGradient>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="5"/><feOffset dx="0" dy="6" result="b"/>
+    <feComponentTransfer><feFuncA type="linear" slope="0.55"/></feComponentTransfer>
+    <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <clipPath id="tile"><rect x="6" y="6" width="244" height="244" rx="34"/></clipPath>
+  <linearGradient id="ice" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2fdff"/><stop offset="0.5" stop-color="#9edcf7"/><stop offset="1" stop-color="#3f97d6"/></linearGradient>
+<linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d6a5c"/><stop offset="1" stop-color="#3a2e28"/></linearGradient>
+</defs>
+<g clip-path="url(#tile)">
+  <rect width="256" height="256" fill="url(#bg)"/>
+  
+<path d="M44,51 L46.25,57.75 L53,60 L46.25,62.25 L44,69 L41.75,62.25 L35,60 L41.75,57.75 Z" fill="#fff" opacity="0.9"/><path d="M214,41 L216.75,49.25 L225,52 L216.75,54.75 L214,63 L211.25,54.75 L203,52 L211.25,49.25 Z" fill="#fff" opacity="0.9"/><path d="M30,122 L31.5,126.5 L36,128 L31.5,129.5 L30,134 L28.5,129.5 L24,128 L28.5,126.5 Z" fill="#fff" opacity="0.9"/><path d="M226,117 L227.75,122.25 L233,124 L227.75,125.75 L226,131 L224.25,125.75 L219,124 L224.25,122.25 Z" fill="#fff" opacity="0.9"/>
+<rect x="0" y="208" width="256" height="48" fill="url(#ground)"/>
+<rect x="0" y="206" width="256" height="6" fill="#b5d9ea" opacity="0.6"/>
+<ellipse cx="128" cy="210" rx="96" ry="18" fill="none" stroke="#bff3ff" stroke-width="6" opacity="0.8" filter="url(#soft)"/>
+<path d="M128,212 L100,228 L82,222 L52,240 M128,212 L156,230 L176,224 L208,242 M128,212 L124,250" stroke="#dffaff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M128,212 L100,228 L82,222 L52,240 M128,212 L156,230 L176,224 L208,242" stroke="#7fe0ff" stroke-width="12" fill="none" opacity="0.5" filter="url(#soft)"/>
+<path d="M17.0,212 L14,142 L39.0,212 Z" fill="url(#ice)" stroke="#0b2440" stroke-width="4" stroke-linejoin="round"/><path d="M21.0,210 L14,146" stroke="#fff" stroke-width="3" opacity="0.7"/><path d="M50.0,212 L50,166 L66.0,212 Z" fill="url(#ice)" stroke="#0b2440" stroke-width="4" stroke-linejoin="round"/><path d="M54.0,210 L50,170" stroke="#fff" stroke-width="3" opacity="0.7"/><path d="M190.0,212 L206,162 L206.0,212 Z" fill="url(#ice)" stroke="#0b2440" stroke-width="4" stroke-linejoin="round"/><path d="M194.0,210 L206,166" stroke="#fff" stroke-width="3" opacity="0.7"/><path d="M215.0,212 L240,138 L237.0,212 Z" fill="url(#ice)" stroke="#0b2440" stroke-width="4" stroke-linejoin="round"/><path d="M219.0,210 L240,142" stroke="#fff" stroke-width="3" opacity="0.7"/>
+<g filter="url(#shadow)">
+<g fill="none" stroke="#0b2440" stroke-width="8">
+<rect x="98" y="-10" width="60" height="66" rx="10"/>
+<rect x="74" y="60" width="108" height="92" rx="26"/>
+<rect x="74" y="128" width="28" height="56" rx="14"/>
+<rect x="101" y="132" width="28" height="58" rx="14"/>
+<rect x="128" y="132" width="28" height="58" rx="14"/>
+<rect x="155" y="128" width="27" height="54" rx="13.5"/>
+</g>
+<rect x="98" y="-10" width="60" height="66" rx="10" fill="url(#ice)"/>
+<rect x="92" y="48" width="72" height="16" rx="8" fill="#5fb6e8"/>
+<rect x="74" y="60" width="108" height="92" rx="26" fill="url(#ice)"/>
+<rect x="74" y="128" width="28" height="56" rx="14" fill="url(#ice)"/>
+<rect x="101" y="132" width="28" height="58" rx="14" fill="url(#ice)"/>
+<rect x="128" y="132" width="28" height="58" rx="14" fill="url(#ice)"/>
+<rect x="155" y="128" width="27" height="54" rx="13.5" fill="url(#ice)"/>
+<rect x="80" y="98" width="70" height="26" rx="13" fill="#e9fbff"/>
+</g>
+<path d="M110,6 L110,44 M90,82 L104,70 L120,78" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.8"/>
+<path d="M88,150 L88,170 M115,154 L115,176 M142,154 L142,176 M168,150 L168,168" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0.6"/>
+
+  <rect width="256" height="256" fill="url(#vig)"/>
+  <path d="M6,40 Q6,6 40,6 L216,6 Q250,6 250,40 L250,92 Q128,128 6,92 Z" fill="url(#gloss)"/>
+</g>
+<rect x="6" y="6" width="244" height="244" rx="34" fill="none" stroke="#0b0914" stroke-width="8"/>
+<rect x="12" y="12" width="232" height="232" rx="29" fill="none" stroke="url(#rim)" stroke-width="3" stroke-opacity="0.8"/>
+</svg>
