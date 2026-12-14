@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<defs>
+  <radialGradient id="bg" cx="50%" cy="38%" r="75%">
+    <stop offset="0" stop-color="#9a3fd0"/><stop offset="1" stop-color="#1d0830"/>
+  </radialGradient>
+  <radialGradient id="vig" cx="50%" cy="50%" r="72%">
+    <stop offset="0.6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.55"/>
+  </radialGradient>
+  <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity="0.22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#e0a8ff"/><stop offset="1" stop-color="#000" stop-opacity="0.6"/>
+  </linearGradient>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="5"/><feOffset dx="0" dy="6" result="b"/>
+    <feComponentTransfer><feFuncA type="linear" slope="0.55"/></feComponentTransfer>
+    <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <clipPath id="tile"><rect x="6" y="6" width="244" height="244" rx="34"/></clipPath>
+  <linearGradient id="sclera" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cbbde6"/></linearGradient>
+<radialGradient id="iris" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#e3a6ff"/><stop offset="0.55" stop-color="#9b3fe0"/><stop offset="1" stop-color="#4a1580"/></radialGradient>
+<linearGradient id="slash" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff3d8b"/><stop offset="1" stop-color="#ffb3d1"/></linearGradient>
+<clipPath id="eyeclip"><path d="M26,128 Q128,38 230,128 Q128,218 26,128 Z"/></clipPath>
+<radialGradient id="fog" cx="50%" cy="80%" r="60%"><stop offset="0" stop-color="#7a2bbf" stop-opacity="0.75"/><stop offset="1" stop-color="#7a2bbf" stop-opacity="0"/></radialGradient>
+</defs>
+<g clip-path="url(#tile)">
+  <rect width="256" height="256" fill="url(#bg)"/>
+  
+<path d="M20,70 C60,40 70,100 110,70" stroke="#c77dff" stroke-width="10" fill="none" stroke-linecap="round" opacity="0.55" filter="url(#soft)"/><path d="M150,200 C190,170 200,230 240,195" stroke="#c77dff" stroke-width="12" fill="none" stroke-linecap="round" opacity="0.55" filter="url(#soft)"/><path d="M30,210 C60,180 90,230 120,205" stroke="#c77dff" stroke-width="8" fill="none" stroke-linecap="round" opacity="0.4" filter="url(#soft)"/><path d="M140,50 C170,25 200,70 236,40" stroke="#c77dff" stroke-width="8" fill="none" stroke-linecap="round" opacity="0.4" filter="url(#soft)"/>
+<path d="M26,128 Q128,38 230,128 Q128,218 26,128 Z" fill="#000" opacity="0.4" filter="url(#glow)"/>
+<path d="M26,128 Q128,38 230,128 Q128,218 26,128 Z" fill="url(#sclera)"/>
+<g clip-path="url(#eyeclip)">
+  <circle cx="128" cy="128" r="46" fill="url(#iris)"/>
+  <circle cx="128" cy="128" r="20" fill="#12061f"/>
+  <circle cx="112" cy="110" r="11" fill="#fff" opacity="0.9"/>
+  <circle cx="142" cy="144" r="5" fill="#fff" opacity="0.6"/>
+  <rect x="0" y="120" width="256" height="136" fill="url(#fog)"/>
+</g>
+<path d="M26,128 Q128,38 230,128 Q128,218 26,128 Z" fill="none" stroke="#1a0b2e" stroke-width="7"/>
+<path d="M60,90 L44,70 M100,72 L94,48 M156,72 L162,48 M196,90 L212,70" stroke="#1a0b2e" stroke-width="7" stroke-linecap="round"/>
+<path d="M50,214 L206,42" stroke="#ff3d8b" stroke-width="30" stroke-linecap="round" opacity="0.5" filter="url(#glow)"/>
+<path d="M50,214 L206,42" stroke="#1a0b2e" stroke-width="30" stroke-linecap="round"/>
+<path d="M50,214 L206,42" stroke="url(#slash)" stroke-width="18" stroke-linecap="round"/>
+<path d="M58,200 L196,48" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0.55"/>
+
+  <rect width="256" height="256" fill="url(#vig)"/>
+  <path d="M6,40 Q6,6 40,6 L216,6 Q250,6 250,40 L250,92 Q128,128 6,92 Z" fill="url(#gloss)"/>
+</g>
+<rect x="6" y="6" width="244" height="244" rx="34" fill="none" stroke="#0b0914" stroke-width="8"/>
+<rect x="12" y="12" width="232" height="232" rx="29" fill="none" stroke="url(#rim)" stroke-width="3" stroke-opacity="0.8"/>
+</svg>
