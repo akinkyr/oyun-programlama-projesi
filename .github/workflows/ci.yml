@@ -5,34 +5,26 @@ on:
     branches: [ main ]
   push:
     branches: [ main ]
+    tags: [ 'v*' ]
   workflow_dispatch:
-    inputs:
-      build_target:
-        description: "Unity build target (requires UNITY_LICENSE secret and ENABLE_UNITY_CI=true)"
-        required: false
-        default: "StandaloneLinux64"
-        type: choice
-        options:
-          - StandaloneLinux64
-          - StandaloneWindows64
-          - StandaloneOSX
-          - WebGL
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
   checks: write
 
 jobs:
   validate:
     name: Validate Unity Assets, Configs & Scripts
     runs-on: ubuntu-24.04
+    outputs:
+      has_unity_license: ${{ steps.license.outputs.has_license }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 1
 
@@ -86,12 +78,21 @@ jobs:
           print("OK: All Assets have matching .meta files and are under 100 MB.")
           PY
 
+      - name: Check Unity license secret
+        id: license
+        env:
+          HAS_LIC: ${{ secrets.UNITY_LICENSE != '' }}
+        run: |
+          echo "has_license=$HAS_LIC" >> "$GITHUB_OUTPUT"
+          if [ "$HAS_LIC" != "true" ]; then
+            echo "::warning::UNITY_LICENSE secret is not set (Settings -> Secrets and variables -> Actions). Skipping Unity Tests and WebGL Build."
+          fi
+
   unity-test:
-    name: Unity Tests (${{ matrix.testMode }})
+    name: Run Unity Tests (${{ matrix.testMode }})
     needs: validate
     runs-on: ubuntu-24.04
-    # Runs only when repository variable ENABLE_UNITY_CI=true and Unity license secrets are configured.
-    if: ${{ vars.ENABLE_UNITY_CI == 'true' }}
+    if: ${{ needs.validate.outputs.has_unity_license == 'true' && vars.ENABLE_UNITY_CI != 'false' }}
     strategy:
       fail-fast: false
       matrix:
@@ -111,17 +112,15 @@ jobs:
             /usr/local/share/chromium \
             /usr/share/swift
           sudo docker system prune -af
-          sudo swapoff -a || true
-          sudo rm -f /mnt/swapfile
 
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 1
           lfs: true
 
       - name: Cache Unity Library
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: Library
           key: Library-test-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
@@ -131,9 +130,9 @@ jobs:
       - name: Configure Docker for low disk space
         run: |
           echo '{"max-concurrent-downloads": 1}' | sudo tee /etc/docker/daemon.json
-          sudo mkdir -p /mnt/docker-tmp
+          sudo mkdir -p /var/tmp/docker-tmp
           sudo mkdir -p /etc/systemd/system/docker.service.d
-          printf '[Service]\nEnvironment="DOCKER_TMPDIR=/mnt/docker-tmp"\n' | sudo tee /etc/systemd/system/docker.service.d/override.conf
+          printf '[Service]\nEnvironment="DOCKER_TMPDIR=/var/tmp/docker-tmp"\n' | sudo tee /etc/systemd/system/docker.service.d/override.conf
           sudo systemctl daemon-reload
           sudo systemctl restart docker
 
@@ -145,24 +144,22 @@ jobs:
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          unityVersion: 6000.3.27f1
           testMode: ${{ matrix.testMode }}
           githubToken: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Upload Test Logs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: test-logs-${{ matrix.testMode }}
           path: artifacts
           retention-days: 5
 
   unity-build:
-    name: Unity Build (${{ inputs.build_target || 'StandaloneLinux64' }})
+    name: Build for WebGL
     needs: [validate, unity-test]
     runs-on: ubuntu-24.04
-    # Runs on push to main or manual dispatch only when ENABLE_UNITY_CI=true.
-    if: ${{ (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && vars.ENABLE_UNITY_CI == 'true' }}
+    if: ${{ needs.validate.outputs.has_unity_license == 'true' && vars.ENABLE_UNITY_CI != 'false' }}
     steps:
       - name: Free Disk Space (Native)
         run: |
@@ -176,34 +173,37 @@ jobs:
             /usr/local/share/chromium \
             /usr/share/swift
           sudo docker system prune -af
-          sudo swapoff -a || true
-          sudo rm -f /mnt/swapfile
 
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 1
           lfs: true
 
       - name: Cache Unity Library
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: Library
-          key: Library-build-${{ inputs.build_target || 'StandaloneLinux64' }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          key: Library-build-WebGL-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
           restore-keys: |
-            Library-build-${{ inputs.build_target || 'StandaloneLinux64' }}-
+            Library-build-WebGL-
             Library-build-
+
+      - name: Configure WebGL settings for CI build (Gzip + decompression fallback)
+        run: |
+          sed -i 's/webGLCompressionFormat: 0/webGLCompressionFormat: 1/' ProjectSettings/ProjectSettings.asset
+          sed -i 's/webGLDecompressionFallback: 0/webGLDecompressionFallback: 1/' ProjectSettings/ProjectSettings.asset
 
       - name: Configure Docker for low disk space
         run: |
           echo '{"max-concurrent-downloads": 1}' | sudo tee /etc/docker/daemon.json
-          sudo mkdir -p /mnt/docker-tmp
+          sudo mkdir -p /var/tmp/docker-tmp
           sudo mkdir -p /etc/systemd/system/docker.service.d
-          printf '[Service]\nEnvironment="DOCKER_TMPDIR=/mnt/docker-tmp"\n' | sudo tee /etc/systemd/system/docker.service.d/override.conf
+          printf '[Service]\nEnvironment="DOCKER_TMPDIR=/var/tmp/docker-tmp"\n' | sudo tee /etc/systemd/system/docker.service.d/override.conf
           sudo systemctl daemon-reload
           sudo systemctl restart docker
 
-      - name: Build Unity Player
+      - name: Build Unity WebGL Player
         uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -211,18 +211,70 @@ jobs:
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          unityVersion: 6000.3.27f1
-          targetPlatform: ${{ inputs.build_target || 'StandaloneLinux64' }}
+          targetPlatform: WebGL
+          allowDirtyBuild: true
 
-      - name: Cleanup DoNotShip Folders
+      - name: Cleanup DoNotShip Folders & Package WebGL Zip
         run: |
-          TARGET="${{ inputs.build_target || 'StandaloneLinux64' }}"
-          rm -rf "build/${TARGET}"/*_BurstDebugInformation_DoNotShip
-          rm -rf "build/${TARGET}"/*BackupThisFolder_ButDontShipItWithYourGame
+          sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE"
+          git checkout -- ProjectSettings/ProjectSettings.asset || true
+          find build/WebGL -maxdepth 3 -type d \( -name '*_BurstDebugInformation_DoNotShip' -o -name '*BackupThisFolder_ButDontShipItWithYourGame' \) -exec rm -rf {} +
+          WEBGL_DIR="build/WebGL"
+          if [ -f "build/WebGL/WebGL/index.html" ]; then
+            WEBGL_DIR="build/WebGL/WebGL"
+          fi
+          if command -v zip >/dev/null 2>&1; then
+            (cd "$WEBGL_DIR" && zip -qr "$GITHUB_WORKSPACE/BombTag-WebGL.zip" .)
+          else
+            python3 -c 'import os, sys, zipfile; src, dst = sys.argv[1], sys.argv[2]; zf = zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED); [zf.write(os.path.join(r, f), os.path.relpath(os.path.join(r, f), src)) for r, _, fs in os.walk(src) for f in fs]; zf.close()' "$WEBGL_DIR" "$GITHUB_WORKSPACE/BombTag-WebGL.zip"
+          fi
+          ls -lh "$GITHUB_WORKSPACE/BombTag-WebGL.zip"
 
-      - name: Upload Build Artifact
-        uses: actions/upload-artifact@v4
+      - name: Upload WebGL Build Artifact
+        uses: actions/upload-artifact@v6
         with:
-          name: BombTag-${{ inputs.build_target || 'StandaloneLinux64' }}
-          path: build/${{ inputs.build_target || 'StandaloneLinux64' }}
+          name: Build-WebGL
+          path: build/WebGL
           retention-days: 5
+
+      - name: Publish WebGL Build to GitHub Releases
+        if: ${{ github.event_name != 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ZIP_FILE="$GITHUB_WORKSPACE/BombTag-WebGL.zip"
+          SHORT_SHA="${GITHUB_SHA::7}"
+          COMMIT_MSG="$(git log -1 --pretty=%s 2>/dev/null || echo 'WebGL build')"
+          if [ "${GITHUB_REF_TYPE:-}" = "tag" ]; then
+            TAG="$GITHUB_REF_NAME"
+            TITLE="Bomb Tag ${TAG} (WebGL)"
+            if gh release view "$TAG" >/dev/null 2>&1; then
+              gh release upload "$TAG" "$ZIP_FILE" --clobber
+              gh release edit "$TAG" --title "$TITLE" --latest
+            else
+              gh release create "$TAG" "$ZIP_FILE" \
+                --target "$GITHUB_SHA" \
+                --title "$TITLE" \
+                --generate-notes \
+                --latest
+            fi
+          else
+            TAG="latest"
+            TITLE="Bomb Tag — WebGL Build (${SHORT_SHA})"
+            NOTES="$(printf 'Automated Unity WebGL build from `main`.\n\n- **Commit:** `%s` (%s)\n- **Workflow Run:** #%s\n\nDownload `BombTag-WebGL.zip`, extract it, and serve the folder over local HTTP (e.g. `python3 -m http.server 8000`) or upload it directly to itch.io / GitHub Pages.' "$SHORT_SHA" "$COMMIT_MSG" "$GITHUB_RUN_NUMBER")"
+            if gh release view "$TAG" >/dev/null 2>&1; then
+              gh api -X PATCH "repos/${GITHUB_REPOSITORY}/git/refs/tags/${TAG}" -f sha="$GITHUB_SHA" -F force=true >/dev/null 2>&1 || true
+              gh release upload "$TAG" "$ZIP_FILE" --clobber
+              gh release edit "$TAG" \
+                --target "$GITHUB_SHA" \
+                --title "$TITLE" \
+                --notes "$NOTES" \
+                --latest
+            else
+              gh release create "$TAG" "$ZIP_FILE" \
+                --target "$GITHUB_SHA" \
+                --title "$TITLE" \
+                --notes "$NOTES" \
+                --latest
+            fi
+          fi

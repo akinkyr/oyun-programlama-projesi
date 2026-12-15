@@ -20,6 +20,9 @@ namespace BombTag.AI
         /// <summary>True when Unity was launched by an external mlagents-learn process or headless CLI.</summary>
         public static bool LaunchedByExternalTrainer()
         {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            return false;
+#else
             var args = Environment.GetCommandLineArgs();
             for (int i = 0; i < args.Length; i++)
             {
@@ -27,6 +30,7 @@ namespace BombTag.AI
                     return true;
             }
             return Application.isBatchMode;
+#endif
         }
 
         /// <summary>Disposes any existing Academy cleanly so a new session can reconnect.</summary>
@@ -93,8 +97,8 @@ namespace BombTag.AI
 
         static bool AttachCommunicator(Academy academy, int port)
         {
-#if UNITY_WEBGL && !UNITY_EDITOR
-            return false;   // ML-Agents has no gRPC trainer connection in the browser
+#if !UNITY_EDITOR && !UNITY_STANDALONE
+            return false;   // ML-Agents has no gRPC trainer connection outside Editor/Standalone
 #else
             try
             {

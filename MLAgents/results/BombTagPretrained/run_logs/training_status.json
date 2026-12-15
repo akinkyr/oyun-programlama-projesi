@@ -1,0 +1,127 @@
+{
+    "BombTag_Evasive": {
+        "checkpoints": [
+            {
+                "steps": 1499920,
+                "file_path": "C:\\Users\\user\\Unity Projects\\oyun-programlama-projesi\\MLAgents\\results\\BombTagPretrained\\BombTag_Evasive\\BombTag_Evasive-1499920.onnx",
+                "reward": 1.3179465051401744,
+                "creation_time": 1796876346.540357,
+                "auxillary_file_paths": [
+                    "C:\\Users\\user\\Unity Projects\\oyun-programlama-projesi\\MLAgents\\results\\BombTagPretrained\\BombTag_Evasive\\BombTag_Evasive-1499920.pt"
+                ]
+            },
+            {
+                "steps": 1571856,
+                "file_path": "C:\\Users\\user\\Unity Projects\\oyun-programlama-projesi\\MLAgents\\results\\BombTagPretrained\\BombTag_Evasive\\BombTag_Evasive-1571856.onnx",
+                "reward": 1.4803697887090916,
+                "creation_time": 1796876422.1885068,
+                "auxillary_file_paths": [
+                    "C:\\Users\\user\\Unity Projects\\oyun-programlama-projesi\\MLAgents\\results\\BombTagPretrained\\BombTag_Evasive\\BombTag_Evasive-1571856.pt"
+                ]
+            },
+            {
+                "steps": 1571856,
+                "file_path": "C:\\Users\\user\\Unity Projects\\oyun-programlama-projesi\\MLAgents\\results\\BombTagPretrained\\BombTag_Evasive\\BombTag_Evasive-1571856.onnx",
+                "reward": null,
+                "creation_time": 1796880222.831614,
+                "auxillary_file_paths": [
+                    "C:\\Users\\user\\Unity Projects\\oyun-programlama-projesi\\MLAgents\\results\\BombTagPretrained\\BombTag_Evasive\\BombTag_Evasive-1571856.pt"
+                ]
+            }
+        ],
+        "final_checkpoint": {
+            "steps": 1571856,
+            "file_path": "C:\\Users\\user\\Unity Projects\\oyun-programlama-projesi\\MLAgents\\results\\BombTagPretrained\\BombTag_Evasive.onnx",
+            "reward": null,
+            "creation_time": 1796880222.831614,
+            "auxillary_file_paths": [
+                "C:\\Users\\user\\Unity Projects\\oyun-programlama-projesi\\MLAgents\\results\\BombTagPretrained\\BombTag_Evasive\\BombTag_Evasive-1571856.pt"
+            ]
+        }
+    },
+    "BombTag_Trickster": {
+        "checkpoints": [
+            {
+                "steps": 1499896,
+                "file_path": "C:\\Users\\user\\Unity Projects\\oyun-programlama-projesi\\MLAgents\\results\\BombTagPretrained\\BombTag_Trickster\\BombTag_Trickster-1499896.onnx",
+                "reward": -1.1244417725219613,
+                "creation_time": 1796876421.550786,
+                "auxillary_file_paths": [
+                    "C:\\Users\\user\\Unity Projects\\oyun-programlama-projesi\\MLAgents\\results\\BombTagPretrained\\BombTag_Trickster\\BombTag_Trickster-1499896.pt"
+                ]
+            },
+            {
+                "steps": 1500408,
+                "file_path": "C:\\Users\\user\\Unity Projects\\oyun-programlama-projesi\\MLAgents\\results\\BombTagPretrained\\BombTag_Trickster\\BombTag_Trickster-1500408.onnx",
+                "reward": -1.1244417725219613,
+                "creation_time": 1796876422.0846195,
+                "auxillary_file_paths": [
+                    "C:\\Users\\user\\Unity Projects\\oyun-programlama-projesi\\MLAgents\\results\\BombTagPretrained\\BombTag_Trickster\\BombTag_Trickster-1500408.pt"
+                ]
+            },
+            {
+                "steps": 1500408,
+                "file_path": "C:\\Users\\user\\Unity Projects\\oyun-programlama-projesi\\MLAgents\\results\\BombTagPretrained\\BombTag_Trickster\\BombTag_Trickster-1500408.onnx",
+                "reward": null,
+                "creation_time": 1796880222.6118844,
+                "auxillary_file_paths": [
+                    "C:\\Users\\user\\Unity Projects\\oyun-programlama-projesi\\MLAgents\\results\\BombTagPretrained\\BombTag_Trickster\\BombTag_Trickster-1500408.pt"
+                ]
+            }
+        ],
+        "final_checkpoint": {
+            "steps": 1500408,
+            "file_path": "C:\\Users\\user\\Unity Projects\\oyun-programlama-projesi\\MLAgents\\results\\BombTagPretrained\\BombTag_Trickster.onnx",
+            "reward": null,
+            "creation_time": 1796880222.6118844,
+            "auxillary_file_paths": [
+                "C:\\Users\\user\\Unity Projects\\oyun-programlama-projesi\\MLAgents\\results\\BombTagPretrained\\BombTag_Trickster\\BombTag_Trickster-1500408.pt"
+            ]
+        }
+    },
+    "BombTag_Aggressive": {
+        "checkpoints": [
+            {
+                "steps": 1499896,
+                "file_path": "C:\\Users\\user\\Unity Projects\\oyun-programlama-projesi\\MLAgents\\results\\BombTagPretrained\\BombTag_Aggressive\\BombTag_Aggressive-1499896.onnx",
+                "reward": -0.32202865963890437,
+                "creation_time": 1796876421.9686975,
+                "auxillary_file_paths": [
+                    "C:\\Users\\user\\Unity Projects\\oyun-programlama-projesi\\MLAgents\\results\\BombTagPretrained\\BombTag_Aggressive\\BombTag_Aggressive-1499896.pt"
+                ]
+            },
+            {
+                "steps": 1500408,
+                "file_path": "C:\\Users\\user\\Unity Projects\\oyun-programlama-projesi\\MLAgents\\results\\BombTagPretrained\\BombTag_Aggressive\\BombTag_Aggressive-1500408.onnx",
+                "reward": -0.32202865963890437,
+                "creation_time": 1796876422.2866096,
+                "auxillary_file_paths": [
+                    "C:\\Users\\user\\Unity Projects\\oyun-programlama-projesi\\MLAgents\\results\\BombTagPretrained\\BombTag_Aggressive\\BombTag_Aggressive-1500408.pt"
+                ]
+            },
+            {
+                "steps": 1500408,
+                "file_path": "C:\\Users\\user\\Unity Projects\\oyun-programlama-projesi\\MLAgents\\results\\BombTagPretrained\\BombTag_Aggressive\\BombTag_Aggressive-1500408.onnx",
+                "reward": null,
+                "creation_time": 1796880222.7177258,
+                "auxillary_file_paths": [
+                    "C:\\Users\\user\\Unity Projects\\oyun-programlama-projesi\\MLAgents\\results\\BombTagPretrained\\BombTag_Aggressive\\BombTag_Aggressive-1500408.pt"
+                ]
+            }
+        ],
+        "final_checkpoint": {
+            "steps": 1500408,
+            "file_path": "C:\\Users\\user\\Unity Projects\\oyun-programlama-projesi\\MLAgents\\results\\BombTagPretrained\\BombTag_Aggressive.onnx",
+            "reward": null,
+            "creation_time": 1796880222.7177258,
+            "auxillary_file_paths": [
+                "C:\\Users\\user\\Unity Projects\\oyun-programlama-projesi\\MLAgents\\results\\BombTagPretrained\\BombTag_Aggressive\\BombTag_Aggressive-1500408.pt"
+            ]
+        }
+    },
+    "metadata": {
+        "stats_format_version": "0.3.0",
+        "mlagents_version": "1.1.0",
+        "torch_version": "2.2.2+cu121"
+    }
+}

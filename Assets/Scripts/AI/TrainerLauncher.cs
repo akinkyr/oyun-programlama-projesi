@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
+#if !UNITY_WEBGL || UNITY_EDITOR
 using System.Diagnostics;
+#endif
 using System.IO;
 using System.Text;
 using UnityEngine;
@@ -19,6 +21,7 @@ namespace BombTag.AI
         public const string PretrainedRunId = "BombTagPretrained";
         const float StartupTimeoutSeconds = 30f;
 
+#if !UNITY_WEBGL || UNITY_EDITOR
         Process process;
         volatile bool portListening;
         volatile bool processExited;
@@ -26,6 +29,9 @@ namespace BombTag.AI
         readonly object logLock = new object();
 
         public bool IsRunning => process != null && !process.HasExited;
+#else
+        public bool IsRunning => false;
+#endif
         public string LastStatus { get; private set; } = "Idle";
 
         /// <summary>
@@ -47,7 +53,7 @@ namespace BombTag.AI
             AcademyConnector.PrepareInferenceOnly();
             onComplete?.Invoke(false, LastStatus);
             yield break;
-#endif
+#else
             string mlDir = FindMLAgentsDir();
             string configPath = mlDir != null ? Path.Combine(mlDir, "live_play.yaml") : null;
             string exePath = FindMlAgentsExecutable(mlDir);
@@ -176,8 +182,10 @@ namespace BombTag.AI
                 AcademyConnector.PrepareInferenceOnly();
                 onComplete?.Invoke(false, LastStatus);
             }
+#endif
         }
 
+#if !UNITY_WEBGL || UNITY_EDITOR
         void OnOutput(object sender, DataReceivedEventArgs e)
         {
             if (string.IsNullOrEmpty(e.Data)) return;
@@ -195,11 +203,13 @@ namespace BombTag.AI
                 if (recentErrors.Length < 2000) recentErrors.AppendLine(e.Data);
             }
         }
+#endif
 
         public void StopTrainer()
         {
             AcademyConnector.ResetAcademy();
 
+#if !UNITY_WEBGL || UNITY_EDITOR
             if (process == null) return;
             var p = process;
             process = null;
@@ -217,6 +227,7 @@ namespace BombTag.AI
             {
                 try { p.Dispose(); } catch (Exception) { }
             }
+#endif
         }
 
         void OnDestroy() => StopTrainer();
