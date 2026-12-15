@@ -216,21 +216,19 @@ jobs:
 
       - name: Cleanup DoNotShip Folders & Package WebGL Zip
         run: |
+          sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE"
           git checkout -- ProjectSettings/ProjectSettings.asset || true
-          rm -rf build/WebGL/*_BurstDebugInformation_DoNotShip
-          rm -rf build/WebGL/*BackupThisFolder_ButDontShipItWithYourGame
-          if command -v zip >/dev/null 2>&1; then
-            (cd build/WebGL && zip -qr ../../BombTag-WebGL.zip .)
-          else
-            python3 - << 'PY'
-            import os, zipfile
-            with zipfile.ZipFile("BombTag-WebGL.zip", "w", zipfile.ZIP_DEFLATED) as zf:
-                for root, _, files in os.walk("build/WebGL"):
-                    for fn in files:
-                        full = os.path.join(root, fn)
-                        zf.write(full, os.path.relpath(full, "build/WebGL"))
-            PY
+          find build/WebGL -maxdepth 3 -type d \( -name '*_BurstDebugInformation_DoNotShip' -o -name '*BackupThisFolder_ButDontShipItWithYourGame' \) -exec rm -rf {} +
+          WEBGL_DIR="build/WebGL"
+          if [ -f "build/WebGL/WebGL/index.html" ]; then
+            WEBGL_DIR="build/WebGL/WebGL"
           fi
+          if command -v zip >/dev/null 2>&1; then
+            (cd "$WEBGL_DIR" && zip -qr "$GITHUB_WORKSPACE/BombTag-WebGL.zip" .)
+          else
+            python3 -c 'import os, sys, zipfile; src, dst = sys.argv[1], sys.argv[2]; zf = zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED); [zf.write(os.path.join(r, f), os.path.relpath(os.path.join(r, f), src)) for r, _, fs in os.walk(src) for f in fs]; zf.close()' "$WEBGL_DIR" "$GITHUB_WORKSPACE/BombTag-WebGL.zip"
+          fi
+          ls -lh "$GITHUB_WORKSPACE/BombTag-WebGL.zip"
 
       - name: Upload WebGL Build Artifact
         uses: actions/upload-artifact@v6
@@ -244,16 +242,17 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          ZIP_FILE="$GITHUB_WORKSPACE/BombTag-WebGL.zip"
           SHORT_SHA="${GITHUB_SHA::7}"
-          COMMIT_MSG="$(git log -1 --pretty=%s)"
+          COMMIT_MSG="$(git log -1 --pretty=%s 2>/dev/null || echo 'WebGL build')"
           if [ "${GITHUB_REF_TYPE:-}" = "tag" ]; then
             TAG="$GITHUB_REF_NAME"
             TITLE="Bomb Tag ${TAG} (WebGL)"
             if gh release view "$TAG" >/dev/null 2>&1; then
-              gh release upload "$TAG" BombTag-WebGL.zip --clobber
+              gh release upload "$TAG" "$ZIP_FILE" --clobber
               gh release edit "$TAG" --title "$TITLE" --latest
             else
-              gh release create "$TAG" BombTag-WebGL.zip \
+              gh release create "$TAG" "$ZIP_FILE" \
                 --target "$GITHUB_SHA" \
                 --title "$TITLE" \
                 --generate-notes \
@@ -265,14 +264,14 @@ jobs:
             NOTES="$(printf 'Automated Unity WebGL build from `main`.\n\n- **Commit:** `%s` (%s)\n- **Workflow Run:** #%s\n\nDownload `BombTag-WebGL.zip`, extract it, and serve the folder over local HTTP (e.g. `python3 -m http.server 8000`) or upload it directly to itch.io / GitHub Pages.' "$SHORT_SHA" "$COMMIT_MSG" "$GITHUB_RUN_NUMBER")"
             if gh release view "$TAG" >/dev/null 2>&1; then
               gh api -X PATCH "repos/${GITHUB_REPOSITORY}/git/refs/tags/${TAG}" -f sha="$GITHUB_SHA" -F force=true >/dev/null 2>&1 || true
-              gh release upload "$TAG" BombTag-WebGL.zip --clobber
+              gh release upload "$TAG" "$ZIP_FILE" --clobber
               gh release edit "$TAG" \
                 --target "$GITHUB_SHA" \
                 --title "$TITLE" \
                 --notes "$NOTES" \
                 --latest
             else
-              gh release create "$TAG" BombTag-WebGL.zip \
+              gh release create "$TAG" "$ZIP_FILE" \
                 --target "$GITHUB_SHA" \
                 --title "$TITLE" \
                 --notes "$NOTES" \
