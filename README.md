@@ -1,52 +1,56 @@
-# Bomb Tag — Unity ML-Agents (Unity 6)
+# Bomb Tag
 
-Top-down 3D Bomb Tag arena game built around **Unity ML-Agents (`com.unity.ml-agents` 4.2.0)**, a fast pure-C# simulation engine, 3 independent PPO AI personalities, animated 3D characters, fighting-game UI/HUD, and cross-platform local training (Linux, macOS, and Windows).
+**Bomb Tag** is a fast-paced top-down 3D arena game built in **Unity 6** with **Unity ML-Agents (`com.unity.ml-agents` 4.2.0)**. Set inside a neon stadium arena, fighters compete in multi-round **1v1 Duels** or **4-Player Free-For-All** matches with one simple rule: **don't be holding the ticking bomb when the clock hits zero**.
 
-## Features & Requirement Compliance
+## Links
 
-- **100% ML-Agents Neural Network Control**: Every AI opponent is driven by an independent PPO neural network (`BombTagAgent`, 60-float tactical observation space, 2 discrete action branches: 9-way move + 4-way ability). There is **zero rule-based decision logic**.
-- **3 Independent AI Personalities**:
-  - `BombTag_Aggressive` — Relentless chaser with high tag & offensive ability rewards.
-  - `BombTag_Evasive` — Master kiter with strong danger-zone avoidance and Ghost escape rewards.
-  - `BombTag_Trickster` — Ability/disruption specialist focused on Haunt blinds, Walls, and Vortex traps.
-- **3 Unique Abilities per Character** (all controlled by the AI model):
-  - **Ghast**: `Ghost` (halves enemy sight to 10u / 5u if blinded, untaggable, phases through walls), `Haunt` (blinding projectile), `Lurch` (unstoppable fixed-distance dash followed by a 0.5s stun).
-  - **Whelm**: `Wall` (projectile that spawns a 5u blocking barrier), `Slow` (AoE slow), `Vortex` (4u pull aura for 2.5s).
-- **Live Local Learning from the Main Menu**:
-  - **Play vs Trained AI**: Launches local `mlagents-learn` with `--initialize-from=BombTagPretrained` into a fresh timestamped `--run-id`, so the AI starts smart and keeps adapting without ever overwriting `BombTagPretrained`.
-  - **Play vs Untrained AI**: Launches local `mlagents-learn` from fresh random weights and improves live as you play.
-  - **ONNX Fallback**: If Python is unavailable, Trained mode automatically falls back to the bundled `Assets/Resources/Models/BombTag_*.onnx` models via Unity Inference Engine (Sentis).
-- **1v1 Duel & 4-Player FFA + Pause Menu**: Fighting-game 3D character select stage, in-match HUD with radial cooldowns, audio/music/voice lines, and a full Pause Menu (`ESC` / `P`).
+- **Playable Game**: [Latest Playable Build (WebGL / GitHub Releases)](https://github.com/akinkyr/oyun-programlama-projesi/releases/latest)
+- **Gameplay Video**: [Watch Gameplay Video](https://youtu.be/REPLACE_WITH_GAMEPLAY_VIDEO_URL)
 
 ---
 
-## Quick Start (Linux / macOS / Windows)
+## Gameplay
 
-### 1. Set up the local Python 3.10 environment
-- **Linux (NVIDIA CUDA) or macOS (Apple Silicon / Intel)**:
-  ```bash
-  ./MLAgents/setup_venv.sh
-  ```
-- **Windows (NVIDIA CUDA)**:
-  ```bat
-  MLAgents\setup_venv_windows.bat
-  ```
+Each round begins with one contestant carrying a lit bomb. Touching another fighter passes the bomb (with a brief tag cooldown so they can't immediately tag back). When the round timer expires, whoever is holding the bomb is eliminated while survivors score a point.
 
-### 2. Open in Unity 6 (`6000.3.27f1`) & Play
-Open the project in Unity Hub (it automatically installs `com.unity.ml-agents` 4.2.0 and `com.unity.ai.inference` 2.6.1), open `Assets/Scenes/Empty.unity`, and press **Play**.
+To outmaneuver opponents around the arena obstacles, each fighter brings **3 unique tactical abilities**:
+- **Ghast** *(Elusive Phantom)*: **Ghost** (`Q` — untaggable, halves enemy vision, phases through walls), **Haunt** (`E` — blinding projectile), **Lurch** (`R` — unstoppable dash with a short recovery stun).
+- **Whelm** *(Zone Controller)*: **Wall** (`Q` — projectile that deploys a solid barrier), **Slow** (`E` — AoE movement slow), **Vortex** (`R` — pull aura that drags nearby rivals inward).
 
-### 3. Fast Headless Training (Optional / Retraining)
-1. In Unity Editor, build a headless trainer for your OS:
-   - **Tools → Bomb Tag → Build Headless Windows Trainer** / **Linux Trainer** / **macOS Trainer**
-2. Run the trainer script:
-   - **Linux / macOS**: `./MLAgents/train_fast.sh` (or `./MLAgents/train_fast.sh --only Evasive`)
-   - **Windows**: `MLAgents\train_fast_windows.bat` (or `MLAgents\train_fast_windows.bat --only Evasive`)
+Every AI opponent is controlled **100% by an independent PPO neural network** (60 tactical observations, zero rule-based decision logic) across three distinct playstyles — **Aggressive**, **Evasive**, and **Trickster** — supporting both **6M-step pre-trained models** and **live in-game reinforcement learning** (`Play vs Trained AI` / `Play vs Untrained AI`).
 
-### Controls
-- **Move**: `WASD` / Arrow keys
-- **Aim**: Mouse cursor
-- **Abilities 1–3**: `Q` / `E` / `R` (or `1` / `2` / `3`)
-- **Pause**: `ESC` or `P`
-- **Toggle Ability Icons (Smooth / Pixel)**: `F2`
-- **Toggle FPS Counter**: `F3`
-- **Toggle Fullscreen**: `F11` or `Alt+Enter`
+---
+
+## Screenshots
+
+### Character & AI Personality Select
+![Character Select Screen](docs/screenshots/character-select.png)
+
+### In-Game Arena Gameplay
+![In-Game Arena Gameplay](docs/screenshots/arena-gameplay.png)
+
+---
+
+## Controls
+
+| Input | Action |
+| :--- | :--- |
+| `WASD` / Arrow Keys | Move |
+| Mouse Cursor | Aim abilities |
+| `Q` / `E` / `R` *(or `1` / `2` / `3`)* | Cast Abilities 1–3 |
+| `ESC` or `P` | Pause Menu |
+| `F2` | Toggle Ability Icons (Smooth / Pixel) |
+| `F3` | Toggle FPS Counter |
+| `F11` / `Alt + Enter` | Toggle Fullscreen |
+
+---
+
+## Running & Live Training Locally (Optional)
+
+1. **Set up the local Python 3.10 virtual environment** *(enables live in-match ML-Agents learning)*:
+   - **Linux / macOS**: `./MLAgents/setup_venv.sh`
+   - **Windows**: `MLAgents\setup_venv_windows.bat`
+2. **Open in Unity 6 (`6000.3.27f1`)**:
+   - Open `Assets/Scenes/Empty.unity` and press **Play** *(if Python is not installed, Trained AI automatically falls back to the bundled ONNX models via Unity Inference Engine)*.
+3. **Headless Fast Training** *(optional)*:
+   - Build via **Tools → Bomb Tag → Build Headless [Windows/Linux/macOS] Trainer**, then run `./MLAgents/train_fast.sh` or `MLAgents\train_fast_windows.bat`.
