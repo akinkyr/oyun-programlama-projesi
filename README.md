@@ -4,7 +4,8 @@
 
 ## Links
 
-- **Playable Game**: [Latest Playable Build (WebGL / GitHub Releases)](https://github.com/akinkyr/oyun-programlama-projesi/releases/latest)
+- **Playable Game on itch.io**: [Play on itch.io](https://mastersacid.itch.io/bomb-tag)
+- **Playable Game Files**: [Latest Playable Build (WebGL / GitHub Releases)](https://github.com/akinkyr/oyun-programlama-projesi/releases/latest)
 - **Gameplay Video**: [Watch Gameplay Video](https://www.youtube.com/watch?v=OP_aaoH8Ol8 )
 
 ---
