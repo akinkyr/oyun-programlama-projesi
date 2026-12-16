@@ -5,7 +5,7 @@
 ## Links
 
 - **Playable Game**: [Latest Playable Build (WebGL / GitHub Releases)](https://github.com/akinkyr/oyun-programlama-projesi/releases/latest)
-- **Gameplay Video**: [Watch Gameplay Video](https://youtu.be/REPLACE_WITH_GAMEPLAY_VIDEO_URL)
+- **Gameplay Video**: [Watch Gameplay Video](https://www.youtube.com/watch?v=OP_aaoH8Ol8 )
 
 ---
 
