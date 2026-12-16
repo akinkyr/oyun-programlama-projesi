@@ -19,10 +19,29 @@ namespace BombTag.Game
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
         {
+            if (IsRunningTests()) return;
             if (FindAnyObjectByType<GameBootstrap>() != null) return;
             var root = new GameObject("BombTagRuntime");
             var boot = root.AddComponent<GameBootstrap>();
             boot.Initialise();
+        }
+
+        static bool IsRunningTests()
+        {
+#if !UNITY_WEBGL || UNITY_EDITOR
+            var args = Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length; i++)
+            {
+                if (string.Equals(args[i], "-runTests", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(args[i], "-testPlatform", StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+#endif
+            var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            if (!string.IsNullOrEmpty(scene.name) &&
+                scene.name.StartsWith("InitTestScene", StringComparison.Ordinal))
+                return true;
+            return GameObject.Find("Code-based tests runner") != null;
         }
 
         void Initialise()
@@ -174,6 +193,7 @@ namespace BombTag.Game
             foreach (var root in scene.GetRootGameObjects())
             {
                 if (root == myRoot) continue;
+                if (root.name == "Code-based tests runner") continue;
                 if (root.GetComponentInChildren<GameBootstrap>(true) != null) continue;
                 root.SetActive(false);
             }

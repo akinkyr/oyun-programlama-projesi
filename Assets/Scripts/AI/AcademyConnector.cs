@@ -26,6 +26,12 @@ namespace BombTag.AI
             var args = Environment.GetCommandLineArgs();
             for (int i = 0; i < args.Length; i++)
             {
+                if (string.Equals(args[i], "-runTests", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(args[i], "-testPlatform", StringComparison.OrdinalIgnoreCase))
+                    return false;
+            }
+            for (int i = 0; i < args.Length; i++)
+            {
                 if (args[i] == "--mlagents-port" || args[i] == "--train-headless")
                     return true;
             }
