@@ -28,6 +28,8 @@ namespace BombTag.Game
 
         public void OnAbilityCast(AbilityKind kind) => characterAnimator?.OnAbilityCast(kind);
 
+        public void ResetState() => characterAnimator?.ResetState();
+
         /// <summary>Swaps every renderer between its normal and see-through materials.</summary>
         public void SetGhost(bool ghost)
         {

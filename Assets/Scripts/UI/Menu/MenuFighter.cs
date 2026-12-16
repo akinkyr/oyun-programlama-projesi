@@ -71,7 +71,7 @@ namespace BombTag.UI
             introFrom = transform.InverseTransformDirection(new Vector3(fromSide * introDistance, 0f, 0f));
             introT = fromSide == 0f ? 1f : 0f;
             model.transform.localPosition = introFrom;
-            if (introT < 1f) VfxLibrary.Spawn("Lurch_End", transform.position, transform.rotation);
+            if (introT < 1f) VfxLibrary.Spawn("Lurch_End", transform.position, transform.rotation, transform.parent);
             ScheduleVariant();
         }
 

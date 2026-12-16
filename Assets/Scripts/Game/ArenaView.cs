@@ -99,13 +99,53 @@ namespace BombTag.Game
                 sim.RoundEnded -= OnRoundEnded;
                 sim = null;
             }
+            if (bombAudio != null) bombAudio.StopAll();
+            if (abilityAudio != null) abilityAudio.StopAll();
+            if (voices != null) voices.StopAll();
             if (skillVfx != null) skillVfx.Unbind();
-            charVisuals = null;
+            if (charVisuals != null)
+            {
+                for (int i = 0; i < charVisuals.Length; i++)
+                {
+                    var v = charVisuals[i];
+                    if (v == null) continue;
+                    if (v.Bomb != null) v.Bomb.Flashed -= OnBombFlashed;
+                    if (v.OpaqueMat != null) Destroy(v.OpaqueMat);
+                    if (v.GhostMat != null) Destroy(v.GhostMat);
+                }
+                charVisuals = null;
+            }
+            dynamicRoot = null;
             for (int i = transform.childCount - 1; i >= 0; i--)
                 Destroy(transform.GetChild(i).gameObject);
         }
 
-        void OnDestroy() => Unbind();
+        public void ResetForNewRound()
+        {
+            lastSecondSaid = false;
+            if (bombAudio != null) bombAudio.StopAll();
+            if (abilityAudio != null) abilityAudio.StopAll();
+            if (voices != null) voices.StopAll();
+            if (charVisuals != null && sim != null)
+            {
+                for (int i = 0; i < charVisuals.Length && i < sim.Characters.Length; i++)
+                {
+                    var v = charVisuals[i];
+                    if (v == null) continue;
+                    v.TagFrozen = false;
+                    v.Model?.ResetState();
+                    if (sim.Characters[i].HasBomb && v.Bomb != null)
+                        v.Bomb.ResetFuse();
+                }
+                SyncNow();
+            }
+        }
+
+        void OnDestroy()
+        {
+            if (skillVfx != null) skillVfx.WallExpired -= OnWallExpired;
+            Unbind();
+        }
 
         void BuildStaticGeometry()
         {

@@ -73,5 +73,11 @@ namespace BombTag.Game
             boomSource.pitch = 1f;
             boomSource.PlayOneShot(boomClip, volume);
         }
+
+        public void StopAll()
+        {
+            if (bipSource != null) bipSource.Stop();
+            if (boomSource != null) boomSource.Stop();
+        }
     }
 }

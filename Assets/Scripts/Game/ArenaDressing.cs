@@ -31,7 +31,9 @@ namespace BombTag.Game
         static readonly Color GlowWhite = new Color(0.85f, 0.95f, 1f);
 
         static readonly Dictionary<string, Material> materials = new Dictionary<string, Material>();
-        static readonly Dictionary<Color, Material> tinted = new Dictionary<Color, Material>();
+        static readonly Dictionary<(string, int), Material> tinted = new Dictionary<(string, int), Material>();
+        static readonly Dictionary<int, Material> fallbacks = new Dictionary<int, Material>();
+        static readonly Dictionary<(Vector3, bool), Mesh> boxMeshes = new Dictionary<(Vector3, bool), Mesh>();
 
         public static void Build(Transform parent, IReadOnlyList<Box> staticBoxes, float halfSize)
         {
@@ -125,7 +127,7 @@ namespace BombTag.Game
             go.transform.localPosition = center;
             go.AddComponent<MeshFilter>().sharedMesh = PanelBoxMesh(size);
             var r = go.AddComponent<MeshRenderer>();
-            r.sharedMaterial = padMat != null ? padMat : VisualUtils.CreateMaterial(color);
+            r.sharedMaterial = padMat != null ? padMat : FallbackMat(color);
             r.shadowCastingMode = ShadowCastingMode.On;
             return go;
         }
@@ -172,9 +174,24 @@ namespace BombTag.Game
             go.transform.position = worldCenter;
             go.transform.localScale = size;
             var r = go.GetComponent<MeshRenderer>();
-            r.sharedMaterial = mat != null ? mat : VisualUtils.CreateMaterial(fallback);
+            r.sharedMaterial = mat != null ? mat : FallbackMat(fallback);
             r.shadowCastingMode = castShadows ? ShadowCastingMode.On : ShadowCastingMode.Off;
             return go;
+        }
+
+        static int PackColor(Color color)
+        {
+            Color32 c = color;
+            return (c.r << 24) | (c.g << 16) | (c.b << 8) | c.a;
+        }
+
+        static Material FallbackMat(Color color)
+        {
+            int key = PackColor(color);
+            if (fallbacks.TryGetValue(key, out var m) && m != null) return m;
+            m = VisualUtils.CreateMaterial(color);
+            fallbacks[key] = m;
+            return m;
         }
 
         static void Spawn(string path, Transform parent)
@@ -197,7 +214,7 @@ namespace BombTag.Game
         {
             var baseMat = Mat(name);
             if (baseMat == null) return null;
-            var key = new Color(color.r, color.g, color.b, name.GetHashCode() * 1e-9f);
+            var key = (name, PackColor(color));
             if (tinted.TryGetValue(key, out var m) && m != null) return m;
             m = new Material(baseMat) { name = name + "_" + ColorUtility.ToHtmlStringRGB(color) };
             m.SetColor("_BaseColor", color);
@@ -211,11 +228,25 @@ namespace BombTag.Game
         /// A box (pivot at the bottom centre, no bottom face) whose UVs fit whole padded panels on every face:
         /// each face is split into ~1 m panels, two panels per texture tile horizontally, one per tile vertically.
         /// </summary>
-        static Mesh PanelBoxMesh(Vector3 size) => BoxMesh(size, (w, h) =>
-            new Vector2(Mathf.Max(1, Mathf.RoundToInt(w / PanelSize)) * 0.5f, Mathf.Max(1, Mathf.RoundToInt(h / PanelSize))));
+        static Mesh PanelBoxMesh(Vector3 size)
+        {
+            var key = (size, false);
+            if (boxMeshes.TryGetValue(key, out var m) && m != null) return m;
+            m = BoxMesh(size, (w, h) =>
+                new Vector2(Mathf.Max(1, Mathf.RoundToInt(w / PanelSize)) * 0.5f, Mathf.Max(1, Mathf.RoundToInt(h / PanelSize))));
+            boxMeshes[key] = m;
+            return m;
+        }
 
         /// <summary>A box for hazard stripes: 1 tile per metre horizontally, one tile vertically.</summary>
-        static Mesh StripeBoxMesh(Vector3 size) => BoxMesh(size, (w, h) => new Vector2(w, 1f));
+        static Mesh StripeBoxMesh(Vector3 size)
+        {
+            var key = (size, true);
+            if (boxMeshes.TryGetValue(key, out var m) && m != null) return m;
+            m = BoxMesh(size, (w, h) => new Vector2(w, 1f));
+            boxMeshes[key] = m;
+            return m;
+        }
 
         static Mesh BoxMesh(Vector3 size, System.Func<float, float, Vector2> tiles)
         {

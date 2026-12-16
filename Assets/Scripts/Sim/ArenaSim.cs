@@ -379,7 +379,6 @@ namespace BombTag.Sim
                     var o = Characters[i];
                     if (o.Index == p.Owner || (o.Position - point).sqrMagnitude > a.Radius * a.Radius) continue;
                     o.BlindTime = Mathf.Max(o.BlindTime, a.Duration);
-                    o.BlindRange = a.Magnitude;
                     AbilityHitVictim?.Invoke(o.Index, a.Kind);
                     affected++;
                 }
