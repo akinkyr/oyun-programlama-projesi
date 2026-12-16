@@ -38,7 +38,7 @@ behaviors:
     init_path: null
     keep_checkpoints: 3
     even_checkpoints: false
-    max_steps: 1500000
+    max_steps: 6000000
     time_horizon: 128
     summary_freq: 20000
     threaded: false
@@ -82,7 +82,7 @@ behaviors:
     init_path: null
     keep_checkpoints: 3
     even_checkpoints: false
-    max_steps: 1500000
+    max_steps: 6000000
     time_horizon: 128
     summary_freq: 20000
     threaded: false
@@ -126,7 +126,7 @@ behaviors:
     init_path: null
     keep_checkpoints: 3
     even_checkpoints: false
-    max_steps: 1500000
+    max_steps: 6000000
     time_horizon: 128
     summary_freq: 20000
     threaded: false
@@ -159,11 +159,11 @@ checkpoint_settings:
   run_id: BombTagPretrained
   initialize_from: null
   load_model: false
-  resume: true
-  force: false
+  resume: false
+  force: true
   train_model: false
   inference: false
   results_dir: C:\Users\user\Unity Projects\oyun-programlama-projesi\MLAgents\results
 torch_settings:
-  device: cuda
+  device: null
 debug: false
