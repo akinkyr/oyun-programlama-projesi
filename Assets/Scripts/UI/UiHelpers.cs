@@ -214,6 +214,11 @@ namespace BombTag.UI
 
         public static void ToggleFullscreen()
         {
+            if (Application.platform == RuntimePlatform.WebGLPlayer)
+            {
+                Screen.fullScreen = !Screen.fullScreen;
+                return;
+            }
             if (Screen.fullScreen)
             {
                 Screen.SetResolution(1280, 720, FullScreenMode.Windowed);
@@ -221,7 +226,9 @@ namespace BombTag.UI
             else
             {
                 var res = Screen.currentResolution;
-                Screen.SetResolution(res.width, res.height, FullScreenMode.FullScreenWindow);
+                int w = res.width > 0 ? res.width : 1920;
+                int h = res.height > 0 ? res.height : 1080;
+                Screen.SetResolution(w, h, FullScreenMode.FullScreenWindow);
             }
         }
 

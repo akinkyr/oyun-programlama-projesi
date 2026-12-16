@@ -33,7 +33,7 @@ namespace BombTag.UI
         Canvas canvas;
         MatchManager match;
         AudioSource audioSource;
-        AudioClip fightClip, tickClip, boomClip;
+        AudioClip fightClip, tickClip;
 
         // Centre clock
         Text roundText, clockText, bombLine, alertText;
@@ -62,7 +62,6 @@ namespace BombTag.UI
         float bombPulsePhase;
         Text introText, bannerText, bannerSub;
         float introTimer = -1f, bannerTimer = -1f;
-        int introRound;
 
         Text statusBadge;
         GameObject resultPanel;
@@ -110,6 +109,19 @@ namespace BombTag.UI
             match.RoundEnded += OnRoundEnded;
             match.MatchWon += OnMatchWon;
             canvas.enabled = false;
+        }
+
+        void OnDestroy()
+        {
+            if (match != null)
+            {
+                match.StateChanged -= OnStateChanged;
+                match.StatusChanged -= OnStatusChanged;
+                match.RoundEnded -= OnRoundEnded;
+                match.MatchWon -= OnMatchWon;
+            }
+            if (blindOverlay != null && blindOverlay.texture != null) Destroy(blindOverlay.texture);
+            if (bombEdge != null && bombEdge.texture != null) Destroy(bombEdge.texture);
         }
 
         // =====================================================================
@@ -483,7 +495,7 @@ namespace BombTag.UI
                 roundText.text = "FAST TRAINING";
                 clockText.text = "x" + Time.timeScale.ToString("0");
                 clockText.color = Color.white;
-                bombLine.text = "Arena 1 of 16  |  64 bots share one PPO policy";
+                bombLine.text = $"Arena 1 of {match.TrainingArenaCount}  |  {match.TrainingAgentCount} bots  (3 independent PPO policies)";
                 bombLineIcon.enabled = false;
                 fuseFill.transform.parent.gameObject.SetActive(false);
                 cardLayer.gameObject.SetActive(false);
@@ -612,7 +624,6 @@ namespace BombTag.UI
 
         void StartIntro(int round)
         {
-            introRound = round;
             introTimer = 0f;
             introText.gameObject.SetActive(true);
             introText.text = round > Rules.RoundsPerMatch ? "SUDDEN DEATH" : round == Rules.RoundsPerMatch ? "FINAL ROUND" : "ROUND " + round;

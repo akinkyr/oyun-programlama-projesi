@@ -37,6 +37,8 @@ namespace BombTag.Game
         public bool LastIsDuel { get; private set; }
         public int LastDuelPersonalityIndex { get; private set; }
         public int LastDuelCharIndex { get; private set; }
+        public int TrainingArenaCount => trainingHarness != null ? trainingHarness.ArenaCount : 0;
+        public int TrainingAgentCount => trainingHarness != null ? trainingHarness.AgentCount : 0;
 
         TrainerLauncher trainerLauncher;
         TrainingHarness trainingHarness;
@@ -241,6 +243,7 @@ namespace BombTag.Game
             CurrentRound++;
             humanInput.Reset();
             CurrentSim.StartRound(Rules.PlayRoundDuration, randomSpawns: false);
+            if (arenaView != null) arenaView.ResetForNewRound();
             SetState(MatchState.Playing);
         }
 
@@ -276,9 +279,15 @@ namespace BombTag.Game
         public void ReplayMatch()
         {
             if (CurrentSim == null) return;
+            bool wasMidRound = CurrentSim.Live;
             SetPaused(false);
             Time.timeScale = 1f;
             StopAllCoroutines();
+            if (wasMidRound)
+            {
+                for (int i = 0; i < bots.Count; i++)
+                    if (bots[i] != null) bots[i].EndEpisode();
+            }
             Array.Clear(Scores, 0, Scores.Length);
             CurrentRound = 0;
             StartNextRound();

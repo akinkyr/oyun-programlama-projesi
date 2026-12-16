@@ -32,7 +32,6 @@ namespace BombTag.Sim
         public float GhostTime;
         public float GhostSpeedBonus;
         public float BlindTime;
-        public float BlindRange = 3.5f;
         public float RootTime;
         public float DashTime;
         public float DashSpeed;

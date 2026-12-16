@@ -259,7 +259,16 @@ namespace BombTag.UI
             float dt = Time.unscaledDeltaTime;
 
 #if ENABLE_INPUT_SYSTEM
-            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) GoBack();
+            if (Keyboard.current != null)
+            {
+                if (Keyboard.current.escapeKey.wasPressedThisFrame) GoBack();
+                else if (Keyboard.current.f2Key.wasPressedThisFrame)
+                {
+                    AbilityIcons.ToggleStyle();
+                    audioFx.PlayClick();
+                    Refresh();
+                }
+            }
 #endif
 
             if (counting)

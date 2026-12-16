@@ -109,6 +109,30 @@ namespace BombTag.Game
             }
         }
 
+        public void ResetState()
+        {
+            smoothedSpeed = 0f;
+            speedWasZero = true;
+            wasDashing = false;
+            diving = false;
+            castIndex = 0;
+            castRemaining = 0f;
+            castLayerWeight = 0f;
+            if (animator != null && animator.isActiveAndEnabled && animator.isInitialized)
+            {
+                animator.speed = 1f;
+                if (paramsChecked)
+                {
+                    SetFloat(SpeedId, 0f);
+                    SetBool(DivingId, false);
+                    SetBool(InjuredId, false);
+                    SetInt(CastIndexId, 0);
+                }
+                if (animator.layerCount > CastLayer)
+                    animator.SetLayerWeight(CastLayer, 0f);
+            }
+        }
+
         /// <summary>
         /// Remembers which parameters the controller has, so a missing one gives a single warning
         /// instead of an error every frame.

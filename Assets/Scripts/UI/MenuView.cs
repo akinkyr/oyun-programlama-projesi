@@ -61,6 +61,20 @@ namespace BombTag.UI
             Show();
         }
 
+        void OnDestroy()
+        {
+            if (select != null)
+            {
+                select.FightStarted -= OnFightStarted;
+                select.Back -= ShowTitle;
+            }
+            if (match != null)
+            {
+                match.StateChanged -= OnStateChanged;
+                match.StatusChanged -= OnStatusChanged;
+            }
+        }
+
         void EnsureEventSystem()
         {
             if (FindAnyObjectByType<EventSystem>() != null) return;
@@ -209,10 +223,13 @@ namespace BombTag.UI
 
         void RefreshEnvironmentStatus()
         {
+            bool hasOnnx = match != null && match.HasBundledOnnx;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            envStatusLabel.text = $"WebGL Browser Build   |   Pre-trained PPO Models (ONNX): {(hasOnnx ? "READY" : "NONE")}";
+#else
             string mlDir = TrainerLauncher.FindMLAgentsDir();
             bool hasExe = !string.IsNullOrEmpty(TrainerLauncher.FindMlAgentsExecutable(mlDir));
             bool hasCkpt = TrainerLauncher.HasPretrainedCheckpoint();
-            bool hasOnnx = match != null && match.HasBundledOnnx;
 
             bool isWin = Application.platform == RuntimePlatform.WindowsEditor ||
                          Application.platform == RuntimePlatform.WindowsPlayer;
@@ -223,6 +240,7 @@ namespace BombTag.UI
                 $"Local mlagents-learn: {(hasExe ? "READY" : "NOT FOUND (run " + setupHint + ")")}   |   " +
                 $"Pre-trained Checkpoint: {(hasCkpt ? "READY" : "NOT TRAINED YET (run " + trainHint + ")")}   |   " +
                 $"Fallback ONNX: {(hasOnnx ? "READY" : "NONE")}";
+#endif
         }
 
         void OnStateChanged(MatchState state)

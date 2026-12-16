@@ -196,6 +196,9 @@ namespace BombTag.Game
 
         public static int ReadArenaCountFromArgs()
         {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            return DefaultArenaCount;
+#else
             var args = Environment.GetCommandLineArgs();
             for (int i = 0; i < args.Length - 1; i++)
             {
@@ -203,10 +206,14 @@ namespace BombTag.Game
                     return n;
             }
             return DefaultArenaCount;
+#endif
         }
 
         public static BotPersonality ReadTrainOnlyFromArgs()
         {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            return null;
+#else
             var args = Environment.GetCommandLineArgs();
             for (int i = 0; i < args.Length - 1; i++)
             {
@@ -214,6 +221,7 @@ namespace BombTag.Game
                     return BotPersonality.FindByName(args[i + 1]);
             }
             return null;
+#endif
         }
     }
 }

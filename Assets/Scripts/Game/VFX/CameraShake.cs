@@ -23,14 +23,14 @@ namespace BombTag.Game
         {
             if (!shaking) basePosition = transform.localPosition;
             amplitude = Mathf.Max(amp, shaking ? amplitude : 0f);
-            duration = dur;
+            duration = Mathf.Max(0.01f, dur);
             elapsed = 0f;
             shaking = true;
         }
 
         void LateUpdate()
         {
-            if (!shaking) return;
+            if (!shaking || Time.timeScale <= 0f) return;
             elapsed += Time.unscaledDeltaTime;
             float k = 1f - Mathf.Clamp01(elapsed / duration);
             if (k <= 0f)

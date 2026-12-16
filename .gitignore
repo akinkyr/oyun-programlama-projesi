@@ -125,6 +125,7 @@ InitTestScene*.unity*
 MLAgents/results/live_*/
 MLAgents/results/BombTagPretrained_*/
 MLAgents/log.txt
+/[Aa]ssets/ML-Agents/Timers/
 
 # OS metadata & local helper scripts
 .DS_Store

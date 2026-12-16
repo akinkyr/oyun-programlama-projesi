@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 using BombTag.Game;
@@ -18,6 +19,7 @@ namespace BombTag.UI
         static readonly Color Orange = new Color(1f, 0.55f, 0.2f);
         static readonly Color Cyan = new Color(0.3f, 0.85f, 1f);
 
+        readonly List<Material> ownedMaterials = new List<Material>();
         Camera cam;
         public MenuFighter Left { get; private set; }
         public MenuFighter Right { get; private set; }
@@ -57,7 +59,7 @@ namespace BombTag.UI
 
             // Back wall: the arena's padded navy panels with orange / cyan glowing trims.
             var pad = Resources.Load<Material>("Arena/Materials/Arena_WallPad");
-            var wallMat = pad != null ? new Material(pad) : Lit(Color.white, 0.2f);
+            var wallMat = pad != null ? Track(new Material(pad)) : Lit(Color.white, 0.2f);
             wallMat.SetColor("_BaseColor", new Color(0.12f, 0.15f, 0.27f));
             wallMat.mainTextureScale = new Vector2(8f, 4f);
             Prim(PrimitiveType.Cube, "BackWall", new Vector3(0f, 2f, 5.5f), new Vector3(18f, 4f, 0.4f), wallMat);
@@ -127,7 +129,7 @@ namespace BombTag.UI
 
         void Glow(string name, Vector3 localPos, Vector3 scale, Color color, PrimitiveType type = PrimitiveType.Cube)
         {
-            var go = Prim(type, name, localPos, scale, VisualUtils.CreateMaterial(color, unlit: true));
+            var go = Prim(type, name, localPos, scale, Track(VisualUtils.CreateMaterial(color, unlit: true)));
             go.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
         }
 
@@ -148,12 +150,25 @@ namespace BombTag.UI
             l.shadows = shadows ? LightShadows.Soft : LightShadows.None;
         }
 
-        static Material Lit(Color color, float smoothness, float metallic = 0f)
+        Material Lit(Color color, float smoothness, float metallic = 0f)
         {
-            var m = VisualUtils.CreateMaterial(color);
+            var m = Track(VisualUtils.CreateMaterial(color));
             if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smoothness);
             if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", metallic);
             return m;
+        }
+
+        Material Track(Material mat)
+        {
+            if (mat != null) ownedMaterials.Add(mat);
+            return mat;
+        }
+
+        void OnDestroy()
+        {
+            for (int i = 0; i < ownedMaterials.Count; i++)
+                if (ownedMaterials[i] != null) Destroy(ownedMaterials[i]);
+            ownedMaterials.Clear();
         }
     }
 }
